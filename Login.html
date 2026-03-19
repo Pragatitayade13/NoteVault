@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NoteVault — Academic Notes Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0d0f14; --surface:#13161d; --surface2:#1a1e27; --border:#232733;
+    --accent:#4f8ef7; --accent2:#7c3aed; --accent3:#10d9a0;
+    --text:#e8eaf0; --text2:#8b90a0; --text3:#555b70;
+    --danger:#f7604f; --warn:#f7c04f;
+    --radius:14px; --radius-sm:8px;
+    --shadow:0 4px 32px rgba(0,0,0,0.4); --shadow-card:0 2px 16px rgba(0,0,0,0.3);
+    --nav-h:56px; --bottom-bar-h:60px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+  h1,h2,h3,h4,h5{font-family:'Syne',sans-serif}
+  ::-webkit-scrollbar{width:4px} ::-webkit-scrollbar-track{background:var(--bg)} ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+  .page{display:none;min-height:100vh} .page.active{display:block}
+
+  /* NAV */
+  nav{position:sticky;top:0;z-index:100;background:rgba(13,15,20,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 16px;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nav-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:1.15rem;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0}
+  .nav-logo span{color:var(--accent)}
+  .nav-links{display:flex;align-items:center;gap:4px}
+  .nav-links button{background:none;border:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;padding:6px 12px;border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;white-space:nowrap}
+  .nav-links button:hover{background:var(--surface2);color:var(--text)}
+  .nav-links .btn-primary{background:var(--accent);color:#fff;font-weight:600}
+  .nav-links .btn-primary:hover{background:#3a7cf5;color:#fff}
+  .nav-search-bar{display:flex;align-items:center;background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:6px 12px;gap:8px;cursor:pointer;transition:border-color 0.2s;flex:1;max-width:260px}
+  .nav-search-bar:hover{border-color:var(--accent)}
+  .nav-search-bar input{background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.82rem;width:100%;min-width:0}
+  .nav-search-bar input::placeholder{color:var(--text3)}
+
+  /* BOTTOM NAV */
+  .bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:rgba(13,15,20,0.97);border-top:1px solid var(--border);height:var(--bottom-bar-h);align-items:center;justify-content:space-around;padding:0 4px}
+  .bottom-nav-btn{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;color:var(--text3);font-family:'DM Sans',sans-serif;font-size:0.6rem;cursor:pointer;padding:6px 8px;border-radius:var(--radius-sm);transition:color 0.2s;flex:1}
+  .bottom-nav-btn .bn-icon{font-size:1.2rem;line-height:1}
+  .bottom-nav-btn.active{color:var(--accent)}
+  .bottom-nav-btn:active{transform:scale(0.92)}
+
+  /* BUTTONS */
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-weight:600;font-size:0.88rem;cursor:pointer;border:none;transition:all 0.2s;text-decoration:none;white-space:nowrap}
+  .btn-primary{background:var(--accent);color:#fff} .btn-primary:hover{background:#3a7cf5} .btn-primary:active{transform:scale(0.97)}
+  .btn-secondary{background:var(--surface2);color:var(--text);border:1px solid var(--border)} .btn-secondary:hover{border-color:var(--accent);color:var(--accent)}
+  .btn-ghost{background:transparent;color:var(--text2);border:1px solid var(--border)} .btn-ghost:hover{background:var(--surface2);color:var(--text)}
+
+  /* CARDS */
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:border-color 0.2s}
+
+  /* BADGE / TAG / AVATAR */
+  .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:0.72rem;font-weight:600;letter-spacing:0.02em}
+  .badge-blue{background:rgba(79,142,247,0.15);color:var(--accent)} .badge-green{background:rgba(16,217,160,0.15);color:var(--accent3)}
+  .badge-purple{background:rgba(124,58,237,0.15);color:#a78bfa} .badge-red{background:rgba(247,96,79,0.15);color:var(--danger)} .badge-yellow{background:rgba(247,192,79,0.15);color:var(--warn)}
+  .tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--surface2);border:1px solid var(--border);font-size:0.72rem;color:var(--text2)}
+  .avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:700;flex-shrink:0}
+  .avatar-sm{width:30px;height:30px;font-size:0.7rem} .avatar-md{width:42px;height:42px;font-size:0.95rem} .avatar-lg{width:64px;height:64px;font-size:1.3rem} .avatar-xl{width:88px;height:88px;font-size:1.8rem}
+
+  /* SIDEBAR LAYOUT */
+  .sidebar-layout{display:grid;grid-template-columns:210px 1fr;min-height:calc(100vh - var(--nav-h))}
+  .sidebar{background:var(--surface);border-right:1px solid var(--border);padding:20px 12px;position:sticky;top:var(--nav-h);height:calc(100vh - var(--nav-h));overflow-y:auto}
+  .sidebar-label{font-size:0.68rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);padding:0 10px;margin-bottom:5px;margin-top:14px}
+  .sidebar-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--radius-sm);color:var(--text2);font-size:0.845rem;font-weight:500;cursor:pointer;transition:all 0.15s;border:none;background:none;width:100%;text-align:left}
+  .sidebar-link:hover,.sidebar-link.active{background:var(--surface2);color:var(--text)}
+  .sidebar-link.active{color:var(--accent)}
+  .sidebar-link .icon{font-size:0.95rem;width:18px;text-align:center}
+  .main{padding:24px 20px}
+
+  /* GRID */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+
+  /* INPUT */
+  .input-group{margin-bottom:16px}
+  .input-group label{display:block;font-size:0.8rem;font-weight:600;color:var(--text2);margin-bottom:6px}
+  .input-group input,.input-group select,.input-group textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.88rem;outline:none;transition:border-color 0.2s;-webkit-appearance:none;appearance:none}
+  .input-group input:focus,.input-group select:focus,.input-group textarea:focus{border-color:var(--accent)}
+  .input-group textarea{resize:vertical;min-height:76px}
+  .input-group select option{background:var(--surface2)}
+
+  /* STAT CARD */
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px}
+  .stat-icon{width:40px;height:40px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+  .stat-val{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;line-height:1}
+  .stat-lbl{font-size:0.75rem;color:var(--text2);margin-top:2px}
+
+  /* NOTE CARD */
+  .note-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:15px;cursor:pointer;transition:all 0.2s}
+  .note-card:hover{border-color:rgba(79,142,247,0.4);transform:translateY(-2px);box-shadow:var(--shadow-card)}
+  .note-card:active{transform:scale(0.98)}
+  .note-card-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px}
+  .note-card-title{font-family:'Syne',sans-serif;font-size:0.88rem;font-weight:700;line-height:1.4}
+  .note-card-meta{font-size:0.74rem;color:var(--text3);margin-top:3px}
+  .note-card-footer{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}
+  .note-stat{display:flex;align-items:center;gap:3px;font-size:0.74rem;color:var(--text2)}
+
+  /* SUBJECT CARD */
+  .subject-card{border-radius:var(--radius);padding:16px;cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden}
+  .subject-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.4)}
+  .subject-card:active{transform:scale(0.97)}
+  .subject-card h3{font-size:0.9rem;font-weight:700;margin-bottom:3px}
+  .subject-card .s-count{font-size:0.7rem;margin-top:10px;opacity:0.7}
+
+  /* PROGRESS */
+  .progress{background:var(--border);border-radius:999px;height:5px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:999px;background:var(--accent);transition:width 0.6s ease}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);align-items:flex-end;justify-content:center;padding:0}
+  .modal-overlay.open{display:flex}
+  .modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius) var(--radius) 0 0;padding:28px 24px 32px;width:100%;max-height:92vh;overflow-y:auto;position:relative;animation:modalIn 0.28s ease}
+  @keyframes modalIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+  .modal-close{position:absolute;top:14px;right:14px;background:var(--surface2);border:none;color:var(--text2);width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:0.9rem;display:flex;align-items:center;justify-content:center}
+  .modal-handle{width:40px;height:4px;background:var(--border);border-radius:999px;margin:0 auto 20px}
+
+  /* TOAST */
+  .toast-container{position:fixed;bottom:74px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px}
+  .toast{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 16px;display:flex;align-items:center;gap:9px;font-size:0.83rem;font-weight:500;animation:toastIn 0.3s ease;box-shadow:var(--shadow);min-width:200px;max-width:calc(100vw - 32px)}
+  @keyframes toastIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+  .toast.success{border-color:var(--accent3)} .toast.error{border-color:var(--danger)}
+
+  .divider{border:none;border-top:1px solid var(--border);margin:20px 0}
+  .tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab-btn{background:none;border:none;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:0.85rem;font-weight:500;padding:9px 15px;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;margin-bottom:-1px;white-space:nowrap;flex-shrink:0}
+  .tab-btn:hover{color:var(--text)} .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .tab-pane{display:none} .tab-pane.active{display:block}
+
+  /* VOTE */
+  .vote-btn{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 14px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:0.82rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all 0.2s}
+  .vote-btn.up:hover,.vote-btn.up.active{background:rgba(16,217,160,0.12);border-color:var(--accent3);color:var(--accent3)}
+  .vote-btn.down:hover,.vote-btn.down.active{background:rgba(247,96,79,0.12);border-color:var(--danger);color:var(--danger)}
+
+  /* DROPZONE */
+  .dropzone{border:2px dashed var(--border);border-radius:var(--radius);padding:40px 20px;text-align:center;cursor:pointer;transition:all 0.2s;background:var(--surface2)}
+  .dropzone:hover,.dropzone.drag-over{border-color:var(--accent);background:rgba(79,142,247,0.05)}
+  .dropzone-icon{font-size:2.2rem;margin-bottom:10px}
+  .dropzone p{color:var(--text2);font-size:0.875rem} .dropzone strong{color:var(--accent)}
+
+  /* COMMENT */
+  .comment{display:flex;gap:10px;padding:14px 0;border-bottom:1px solid var(--border)}
+  .comment:last-child{border-bottom:none}
+  .comment-body{flex:1} .comment-header{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+  .comment-name{font-weight:600;font-size:0.84rem} .comment-time{font-size:0.72rem;color:var(--text3)}
+  .comment-text{font-size:0.84rem;color:var(--text2);line-height:1.6}
+
+  /* LEADERBOARD */
+  .lb-row{display:flex;align-items:center;gap:13px;padding:12px 15px;border-radius:var(--radius-sm);transition:background 0.15s;cursor:pointer}
+  .lb-row:hover{background:var(--surface2)}
+  .lb-rank{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;width:28px;text-align:center}
+  .lb-rank.gold{color:#f7c04f} .lb-rank.silver{color:#c0c0c0} .lb-rank.bronze{color:#cd7f32}
+  .lb-info{flex:1;min-width:0} .lb-name{font-weight:600;font-size:0.87rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lb-dept{font-size:0.72rem;color:var(--text3)} .lb-pts{font-family:'Syne',sans-serif;font-weight:700;font-size:0.9rem;color:var(--accent);white-space:nowrap}
+
+  /* GROUP CARD */
+  .group-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;cursor:pointer;transition:all 0.2s}
+  .group-card:hover{border-color:rgba(79,142,247,0.4)}
+  .group-card h3{font-size:0.9rem;font-weight:700;margin-bottom:5px}
+  .group-card p{font-size:0.78rem;color:var(--text2);line-height:1.5}
+  .group-footer{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:8px}
+
+  /* FILE ICONS */
+  .file-icon{width:32px;height:40px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:0.68rem;font-weight:700;flex-shrink:0}
+  .file-icon.pdf{background:rgba(247,96,79,0.2);color:var(--danger)} .file-icon.doc{background:rgba(79,142,247,0.2);color:var(--accent)}
+  .file-icon.ppt{background:rgba(247,192,79,0.2);color:var(--warn)} .file-icon.img{background:rgba(16,217,160,0.2);color:var(--accent3)}
+
+  /* ACTIVITY */
+  .activity-item{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--border)}
+  .activity-item:last-child{border-bottom:none}
+  .activity-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:6px}
+  .activity-text{font-size:0.82rem;color:var(--text2);line-height:1.5}
+  .activity-time{font-size:0.72rem;color:var(--text3);margin-top:2px}
+
+  /* HERO */
+  .hero{padding:72px 24px 56px;text-align:center;position:relative;overflow:hidden}
+  .hero::before{content:'';position:absolute;top:0;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse at center top,rgba(79,142,247,0.12) 0%,transparent 70%);pointer-events:none}
+  .hero h1{font-size:clamp(2rem,7vw,3.5rem);font-weight:800;line-height:1.15;margin-bottom:16px;position:relative}
+  .hero h1 em{font-style:normal;color:var(--accent)}
+  .hero p{font-size:1rem;color:var(--text2);max-width:460px;margin:0 auto 28px;line-height:1.7}
+  .hero-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .hero-stats{display:flex;gap:0;justify-content:center;margin-top:52px;flex-wrap:wrap}
+  .hero-stat{text-align:center;padding:12px 20px}
+  .hero-stat .num{font-family:'Syne',sans-serif;font-size:1.8rem;font-weight:800}
+  .hero-stat .lbl{font-size:0.78rem;color:var(--text3);margin-top:3px}
+  .hiw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:0 40px 64px}
+  .hiw-card{text-align:center;padding:28px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+  .hiw-icon{font-size:2rem;margin-bottom:12px}
+  .hiw-card h3{font-size:0.95rem;font-weight:700;margin-bottom:8px}
+  .hiw-card p{font-size:0.83rem;color:var(--text2);line-height:1.6}
+  .hiw-num{width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font-family:'Syne',sans-serif;font-weight:800;font-size:0.75rem;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+  footer{border-top:1px solid var(--border);padding:32px 24px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px}
+  footer p{font-size:0.78rem;color:var(--text3)}
+
+  /* AUTH */
+  .auth-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px 16px;background:radial-gradient(ellipse at 50% 0%,rgba(79,142,247,0.07) 0%,transparent 60%)}
+  .auth-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 24px;width:100%;max-width:440px}
+  .auth-box h1{font-size:1.5rem;margin-bottom:5px}
+  .auth-box p.sub{font-size:0.85rem;color:var(--text2);margin-bottom:24px}
+  .auth-divider{display:flex;align-items:center;gap:10px;margin:18px 0}
+  .auth-divider span{font-size:0.78rem;color:var(--text3);white-space:nowrap}
+  .auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+  /* BRANCH SELECTOR */
+  .branch-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:18px}
+  .branch-opt{border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:12px 10px;cursor:pointer;transition:all 0.2s;text-align:center;background:var(--surface2)}
+  .branch-opt:hover{border-color:var(--accent)}
+  .branch-opt.selected{border-color:var(--accent);background:rgba(79,142,247,0.1)}
+  .branch-opt .b-icon{font-size:1.4rem;margin-bottom:5px}
+  .branch-opt .b-name{font-size:0.78rem;font-weight:600;color:var(--text)}
+  .branch-opt .b-sub{font-size:0.68rem;color:var(--text3);margin-top:2px}
+
+  /* PROFILE */
+  .profile-hero{background:linear-gradient(135deg,var(--surface) 0%,var(--surface2) 100%);border-bottom:1px solid var(--border);padding:28px 20px;display:flex;align-items:flex-start;gap:20px;flex-wrap:wrap}
+  .profile-info h1{font-size:1.4rem;margin-bottom:3px}
+  .profile-info p{font-size:0.84rem;color:var(--text2);margin-bottom:10px}
+  .profile-badges{display:flex;gap:6px;flex-wrap:wrap}
+
+  /* BRANCH BANNER */
+  .branch-banner{border-radius:var(--radius);padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;gap:14px;border:1px solid rgba(79,142,247,0.3);background:rgba(79,142,247,0.07)}
+  .branch-banner .bb-icon{font-size:1.6rem;flex-shrink:0}
+  .branch-banner h3{font-size:0.9rem;font-weight:700;margin-bottom:2px}
+  .branch-banner p{font-size:0.78rem;color:var(--text2)}
+
+  /* SETTINGS */
+  .settings-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:16px}
+  .settings-section h3{font-size:0.95rem;font-weight:700;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+  .toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:12px}
+  .toggle-row:last-child{border-bottom:none}
+  .toggle-label h4{font-size:0.84rem;font-weight:600} .toggle-label p{font-size:0.75rem;color:var(--text2);margin-top:2px}
+  .toggle{width:42px;height:22px;background:var(--border);border-radius:999px;border:none;cursor:pointer;position:relative;transition:background 0.2s;flex-shrink:0}
+  .toggle::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform 0.2s}
+  .toggle.on{background:var(--accent)} .toggle.on::after{transform:translateX(20px)}
+
+  /* SEARCH */
+  .search-hero{padding:28px 20px 0;background:linear-gradient(180deg,rgba(79,142,247,0.05) 0%,transparent 100%)}
+  .big-search{display:flex;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:11px 16px;gap:10px;transition:border-color 0.2s;max-width:100%}
+  .big-search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px rgba(79,142,247,0.1)}
+  .big-search input{flex:1;background:none;border:none;outline:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.95rem;min-width:0}
+  .big-search input::placeholder{color:var(--text3)}
+  .filter-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px}
+  .filter-panel h3{font-size:0.78rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:14px}
+  .filter-group{margin-bottom:18px}
+  .filter-group label{font-size:0.8rem;font-weight:600;color:var(--text2);display:block;margin-bottom:7px}
+  .filter-check{display:flex;align-items:center;gap:7px;margin-bottom:6px;cursor:pointer;font-size:0.82rem;color:var(--text2)}
+  .filter-check input{accent-color:var(--accent);width:15px;height:15px}
+
+  /* PREVIEW */
+  .preview-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);height:300px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;color:var(--text3);font-size:0.87rem}
+  .preview-box-icon{font-size:2.5rem}
+
+  /* CHAT */
+  .chat-box{border:1px solid var(--border);border-radius:var(--radius);height:260px;overflow-y:auto;padding:14px;background:var(--surface2);margin-bottom:10px;display:flex;flex-direction:column;gap:9px}
+  .chat-msg{max-width:78%} .chat-msg.me{align-self:flex-end}
+  .chat-bubble{padding:8px 13px;border-radius:12px;font-size:0.83rem;line-height:1.5}
+  .chat-msg.me .chat-bubble{background:var(--accent);color:#fff;border-bottom-right-radius:3px}
+  .chat-msg:not(.me) .chat-bubble{background:var(--surface);border:1px solid var(--border);border-bottom-left-radius:3px}
+  .chat-msg-name{font-size:0.68rem;color:var(--text3);margin-bottom:3px}
+  .chat-msg.me .chat-msg-name{text-align:right}
+
+  /* SUBJECT COLORS */
+  .sc-1{background:linear-gradient(135deg,#1a2a4a 0%,#172040 100%);color:#a3c4f5}
+  .sc-2{background:linear-gradient(135deg,#1a3a2a 0%,#162a20 100%);color:#a3f5c4}
+  .sc-3{background:linear-gradient(135deg,#3a1a2a 0%,#2a1220 100%);color:#f5a3c4}
+  .sc-4{background:linear-gradient(135deg,#3a2a1a 0%,#2a1e12 100%);color:#f5c4a3}
+  .sc-5{background:linear-gradient(135deg,#2a1a3a 0%,#201228 100%);color:#c4a3f5}
+  .sc-6{background:linear-gradient(135deg,#1a3a3a 0%,#122828 100%);color:#a3f5f5}
+
+  #file-input{display:none}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .fade-up{animation:fadeUp 0.35s ease forwards}
+
+  /* EMPTY STATE */
+  .empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
+  .empty-state .es-icon{font-size:3rem;margin-bottom:14px}
+  .empty-state h3{font-size:1rem;color:var(--text2);margin-bottom:6px}
+  .empty-state p{font-size:0.84rem}
+
+  /* ═══ RESPONSIVE ═══ */
+  @media(min-width:1024px){
+    nav{padding:0 40px;height:60px}
+    .nav-search-bar{max-width:280px}
+    .modal-overlay{align-items:center;padding:20px}
+    .modal{border-radius:var(--radius);max-width:540px}
+    .modal-handle{display:none}
+    .toast-container{bottom:24px;right:24px}
+    .hiw-grid{padding:0 60px 80px}
+    footer{padding:40px 60px}
+    .hero{padding:100px 60px 80px}
+  }
+  @media(max-width:1023px){
+    .sidebar-layout{grid-template-columns:1fr}
+    .sidebar{display:none}
+    .main{padding:20px 16px;padding-bottom:calc(var(--bottom-bar-h) + 16px)}
+    .grid-3{grid-template-columns:repeat(2,1fr)}
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    .bottom-nav{display:flex}
+    .hiw-grid{grid-template-columns:1fr;padding:0 20px 48px}
+    footer{padding:28px 20px;padding-bottom:calc(var(--bottom-bar-h) + 28px)}
+    #nav-links-auth .desk-only{display:none}
+  }
+  @media(max-width:599px){
+    .grid-3{grid-template-columns:1fr}
+    .grid-2{grid-template-columns:1fr}
+    .grid-4{grid-template-columns:repeat(2,1fr)}
+    .hero{padding:52px 18px 40px}
+    .hero h1{font-size:2rem}
+    .hero-stat .num{font-size:1.5rem}
+    .auth-box{padding:24px 18px}
+    .profile-hero{flex-direction:column}
+    .note-layout{grid-template-columns:1fr !important}
+    .note-sidebar-col{display:none}
+    .subject-layout{grid-template-columns:1fr !important}
+    .subject-sidebar{display:none}
+    .search-layout{grid-template-columns:1fr !important}
+    .search-filters-wrap{display:none}
+    .upload-grid{grid-template-columns:1fr !important}
+    .dash-layout{grid-template-columns:1fr !important}
+    .dash-right{display:none}
+    .settings-name-grid{grid-template-columns:1fr !important}
+    .stats-grid{grid-template-columns:repeat(2,1fr) !important}
+    .vote-row{flex-wrap:wrap !important;gap:8px !important}
+    .vote-row .btn-dl{width:100%;justify-content:center;margin-left:0 !important;order:-1}
+    .nav-search-bar{max-width:38px;padding:6px 10px;flex:none}
+    .nav-search-bar input{display:none}
+    .branch-grid{grid-template-columns:repeat(3,1fr)}
+    #page-leaderboard>div,#page-groups>div,#page-settings>div,#page-upload>div{padding-bottom:calc(var(--bottom-bar-h) + 20px)}
+    .cta-inner{padding:36px 18px !important}
+    .cta-inner h2{font-size:1.4rem !important}
+  }
+  body.modal-open{overflow:hidden}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo" onclick="showPage('landing')">📚 Note<span>Vault</span></div>
+  <div class="nav-search-bar" onclick="showPage('search')">
+    <span>🔍</span>
+    <input type="text" placeholder="Search notes, subjects…" readonly>
+  </div>
+  <div class="nav-links" id="nav-links-public">
+    <button onclick="showPage('leaderboard')">Leaderboard</button>
+    <button onclick="showPage('login')" class="btn-primary">Login</button>
+  </div>
+  <div class="nav-links" id="nav-links-auth" style="display:none">
+    <button onclick="showPage('upload')" class="desk-only">⬆️ Upload</button>
+    <button onclick="showPage('settings')" class="desk-only">⚙️</button>
+    <div class="avatar avatar-sm" id="nav-avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff;cursor:pointer" onclick="showPage('profile')">?</div>
+  </div>
+</nav>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav" style="display:none">
+  <button class="bottom-nav-btn" id="bn-home" onclick="showPage('dashboard');setActiveBtn('bn-home')"><span class="bn-icon">🏠</span><span>Home</span></button>
+  <button class="bottom-nav-btn" id="bn-search" onclick="showPage('search');setActiveBtn('bn-search')"><span class="bn-icon">🔍</span><span>Search</span></button>
+  <button class="bottom-nav-btn" id="bn-upload" onclick="showPage('upload');setActiveBtn('bn-upload')"><span class="bn-icon" style="background:var(--accent);border-radius:50%;width:40px;height:40px;display:flex;align-items:center;justify-content:center">⬆️</span><span>Upload</span></button>
+  <button class="bottom-nav-btn" id="bn-groups" onclick="showPage('groups');setActiveBtn('bn-groups')"><span class="bn-icon">👥</span><span>Groups</span></button>
+  <button class="bottom-nav-btn" id="bn-profile" onclick="showPage('profile');setActiveBtn('bn-profile')"><span class="bn-icon">👤</span><span>Profile</span></button>
+</div>
+
+<!-- ══════════════ PAGE: LANDING ══════════════ -->
+<div class="page active" id="page-landing">
+  <div class="hero">
+    <div class="badge badge-blue" style="margin-bottom:18px">🎓 The Academic Notes Platform</div>
+    <h1>Your Campus <em>Knowledge</em><br>All In One Vault</h1>
+    <p>Access, share, and discover academic notes across all subjects. Curated by students, for students.</p>
+    <div class="hero-btns">
+      <button class="btn btn-primary" onclick="showPage('register')">Get Started Free</button>
+      <button class="btn btn-secondary" onclick="showPage('search')">Browse Notes</button>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">12.4K</div><div class="lbl">Notes Shared</div></div>
+      <div class="hero-stat"><div class="num">3.2K</div><div class="lbl">Active Students</div></div>
+      <div class="hero-stat"><div class="num">48</div><div class="lbl">Subjects</div></div>
+      <div class="hero-stat"><div class="num">98%</div><div class="lbl">Satisfaction</div></div>
+    </div>
+  </div>
+  <div style="padding:0 24px 16px;text-align:center">
+    <div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;margin-bottom:5px">How It Works</div>
+    <p style="font-size:0.87rem;color:var(--text2);margin-bottom:28px">Simple. Fast. Collaborative.</p>
+  </div>
+  <div class="hiw-grid">
+    <div class="hiw-card"><div class="hiw-num">1</div><div class="hiw-icon">🎓</div><h3>Choose Your Branch</h3><p>Pick your department on signup. We show notes and subjects tailored to your curriculum.</p></div>
+    <div class="hiw-card"><div class="hiw-num">2</div><div class="hiw-icon">🔍</div><h3>Discover & Filter</h3><p>Search by subject, professor, or keyword. Find exactly what you need.</p></div>
+    <div class="hiw-card"><div class="hiw-num">3</div><div class="hiw-icon">⬇️</div><h3>Download & Excel</h3><p>Download quality-verified notes and prepare smarter. Upvote the best content.</p></div>
+  </div>
+  <div style="padding:0 20px 80px">
+    <div class="cta-inner" style="background:linear-gradient(135deg,rgba(79,142,247,0.15),rgba(124,58,237,0.1));border:1px solid rgba(79,142,247,0.3);border-radius:var(--radius);padding:48px 32px;text-align:center;max-width:800px;margin:0 auto">
+      <h2 style="font-size:1.8rem;margin-bottom:10px">Ready to Ace Your Exams?</h2>
+      <p style="color:var(--text2);margin-bottom:24px">Join thousands of students already using NoteVault.</p>
+      <button class="btn btn-primary" style="font-size:0.95rem;padding:12px 28px" onclick="showPage('register')">Create Free Account</button>
+    </div>
+  </div>
+  <footer>
+    <div class="nav-logo">📚 Note<span>Vault</span></div>
+    <p>© 2025 NoteVault. Built for students, by students.</p>
+    <div style="display:flex;gap:14px"><a href="#" style="color:var(--text3);font-size:0.78rem;text-decoration:none">Privacy</a><a href="#" style="color:var(--text3);font-size:0.78rem;text-decoration:none">Terms</a></div>
+  </footer>
+</div>
+
+<!-- ══════════════ PAGE: LOGIN ══════════════ -->
+<div class="page" id="page-login">
+  <div class="auth-wrap">
+    <div class="auth-box fade-up">
+      <h1>Welcome back</h1>
+      <p class="sub">Sign in to your NoteVault account</p>
+      <div id="login-hint" style="display:none;background:rgba(79,142,247,0.12);border:1px solid rgba(79,142,247,0.3);border-radius:var(--radius-sm);padding:9px 13px;font-size:0.8rem;color:var(--accent);margin-bottom:14px">🔒 Please sign in to continue</div>
+      <div class="input-group"><label>Email Address</label><input type="email" placeholder="you@university.edu" id="login-email"></div>
+      <div class="input-group"><label>Password</label><input type="password" placeholder="••••••••"></div>
+      <div style="display:flex;justify-content:flex-end;margin-top:-6px;margin-bottom:18px"><a href="#" style="font-size:0.8rem;color:var(--accent)">Forgot password?</a></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="doLogin()">Sign In</button>
+      <div class="auth-divider"><span>or</span></div>
+      <button class="btn btn-secondary" style="width:100%;justify-content:center">🎓 Continue with Campus SSO</button>
+      <p style="text-align:center;margin-top:18px;font-size:0.84rem;color:var(--text2)">No account? <a href="#" style="color:var(--accent)" onclick="showPage('register')">Sign up free</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: REGISTER ══════════════ -->
+<div class="page" id="page-register">
+  <div class="auth-wrap">
+    <div class="auth-box fade-up">
+      <h1>Create Account</h1>
+      <p class="sub">Join NoteVault — we'll personalise notes for your branch</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="input-group"><label>First Name</label><input type="text" placeholder="Aryan" id="reg-fname"></div>
+        <div class="input-group"><label>Last Name</label><input type="text" placeholder="Kumar" id="reg-lname"></div>
+      </div>
+      <div class="input-group"><label>Email</label><input type="email" placeholder="you@university.edu" id="reg-email"></div>
+      <div class="input-group"><label>Year</label>
+        <select id="reg-year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3" selected>Year 3</option><option value="4">Year 4</option></select>
+      </div>
+      <!-- Branch selector -->
+      <div class="input-group">
+        <label>Select Your Branch *</label>
+        <div class="branch-grid" id="branch-grid"></div>
+        <input type="hidden" id="reg-branch" value="">
+        <div id="branch-error" style="display:none;font-size:0.78rem;color:var(--danger);margin-top:4px">⚠️ Please select a branch</div>
+      </div>
+      <div class="input-group"><label>Password</label><input type="password" placeholder="Create a strong password"></div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="doRegister()">Create Account →</button>
+      <p style="text-align:center;margin-top:18px;font-size:0.84rem;color:var(--text2)">Already a member? <a href="#" style="color:var(--accent)" onclick="showPage('login')">Sign in</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: DASHBOARD ══════════════ -->
+<div class="page" id="page-dashboard">
+  <div class="sidebar-layout">
+    <div class="sidebar">
+      <button class="sidebar-link active" onclick="showPage('dashboard')"><span class="icon">🏠</span>Dashboard</button>
+      <button class="sidebar-link" onclick="showPage('upload')"><span class="icon">⬆️</span>Upload Note</button>
+      <button class="sidebar-link" onclick="showPage('search')"><span class="icon">🔍</span>Search</button>
+      <button class="sidebar-link" onclick="showPage('leaderboard')"><span class="icon">🏆</span>Leaderboard</button>
+      <button class="sidebar-link" onclick="showPage('groups')"><span class="icon">👥</span>Study Groups</button>
+      <hr class="divider" style="margin:10px 0">
+      <div class="sidebar-label">Your Subjects</div>
+      <div id="sidebar-subjects"></div>
+      <hr class="divider" style="margin:10px 0">
+      <button class="sidebar-link" onclick="showPage('profile')"><span class="icon">👤</span>My Profile</button>
+      <button class="sidebar-link" onclick="showPage('settings')"><span class="icon">⚙️</span>Settings</button>
+    </div>
+    <div class="main">
+      <div style="margin-bottom:22px">
+        <h1 style="font-size:1.35rem;font-weight:800" id="dash-greeting">Good morning 👋</h1>
+        <p style="color:var(--text2);font-size:0.86rem;margin-top:3px" id="dash-sub">Here's what's happening on NoteVault today</p>
+      </div>
+      <!-- Branch banner -->
+      <div class="branch-banner" id="dash-branch-banner">
+        <div class="bb-icon" id="bb-icon">🎓</div>
+        <div><h3 id="bb-branch">Your Branch</h3><p id="bb-desc">Notes and subjects tailored to your curriculum</p></div>
+        <button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px;margin-left:auto;flex-shrink:0" onclick="showPage('search')">Browse All →</button>
+      </div>
+      <!-- Stats -->
+      <div class="grid-4 stats-grid" style="margin-bottom:24px">
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(79,142,247,0.15);color:var(--accent)">📤</div><div><div class="stat-val">24</div><div class="stat-lbl">Uploaded</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(16,217,160,0.15);color:var(--accent3)">⬇️</div><div><div class="stat-val">1.2K</div><div class="stat-lbl">Downloads</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(247,192,79,0.15);color:var(--warn)">👍</div><div><div class="stat-val">342</div><div class="stat-lbl">Upvotes</div></div></div>
+        <div class="stat-card"><div class="stat-icon" style="background:rgba(124,58,237,0.15);color:#a78bfa">🏅</div><div><div class="stat-val">#12</div><div class="stat-lbl">Rank</div></div></div>
+      </div>
+      <div class="dash-layout" style="display:grid;grid-template-columns:1fr 320px;gap:22px;align-items:start">
+        <div>
+          <div class="section-hdr" style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h2 style="font-size:1rem;font-weight:700" id="dash-subj-title">Your Subjects</h2></div>
+          <div class="grid-3" id="dash-subjects" style="margin-bottom:24px"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h2 style="font-size:1rem;font-weight:700" id="dash-notes-title">Branch Notes</h2><button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px" onclick="showPage('search')">See All →</button></div>
+          <div class="grid-3" id="dash-branch-notes" style="margin-bottom:28px"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px"><h2 style="font-size:1rem;font-weight:700">🏅 Top Contributors</h2><button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px" onclick="showPage('leaderboard')">Full Board →</button></div>
+          <div class="grid-4" id="dash-contributors"></div>
+        </div>
+        <div class="dash-right">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2 style="font-size:1rem;font-weight:700">🔥 Trending</h2></div>
+          <div id="dash-trending" style="display:flex;flex-direction:column;gap:9px;margin-bottom:22px"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px"><h2 style="font-size:1rem;font-weight:700">Activity Feed</h2></div>
+          <div id="dash-activity"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: SUBJECT ══════════════ -->
+<div class="page" id="page-subject">
+  <div style="padding:20px 16px 16px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap">
+        <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem" onclick="showPage('dashboard')">← Back</button>
+        <div class="badge badge-blue" id="subj-code-badge">CS101</div>
+      </div>
+      <h1 style="font-size:1.35rem" id="subj-page-title">Subject Notes</h1>
+      <p style="color:var(--text2);font-size:0.82rem;margin-top:3px" id="subj-page-meta">Branch • Semester</p>
+    </div>
+    <button class="btn btn-primary" style="font-size:0.82rem;padding:9px 16px" onclick="showPage('upload')">⬆️ Upload</button>
+  </div>
+  <div class="subject-layout" style="display:grid;grid-template-columns:210px 1fr;gap:20px;padding:20px 16px">
+    <div class="filter-panel subject-sidebar">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label>Category</label>
+        <label class="filter-check"><input type="checkbox" checked> Lecture Notes</label>
+        <label class="filter-check"><input type="checkbox"> Past Papers</label>
+        <label class="filter-check"><input type="checkbox"> Assignments</label>
+        <label class="filter-check"><input type="checkbox"> Lab Reports</label>
+      </div>
+      <div class="filter-group">
+        <label>Exam Type</label>
+        <label class="filter-check"><input type="checkbox"> Mid-Term</label>
+        <label class="filter-check"><input type="checkbox"> End-Term</label>
+        <label class="filter-check"><input type="checkbox"> Quiz</label>
+      </div>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px">
+        <p style="color:var(--text2);font-size:0.84rem"><strong id="subj-note-count" style="color:var(--text)">0 notes</strong></p>
+        <button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px" onclick="toggleMobileFilters()">⚙️ Filter</button>
+      </div>
+      <div class="grid-3" id="subject-notes"></div>
+      <div id="subject-empty" class="empty-state" style="display:none"><div class="es-icon">📭</div><h3>No notes yet</h3><p>Be the first to upload for this subject!</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: NOTE VIEW ══════════════ -->
+<div class="page" id="page-note">
+  <div style="max-width:1060px;margin:0 auto;padding:20px 16px">
+    <button class="btn btn-ghost" style="padding:5px 10px;font-size:0.76rem;margin-bottom:20px" onclick="showPage('subject')">← Back</button>
+    <div class="note-layout" style="display:grid;grid-template-columns:1fr 280px;gap:22px">
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <div style="display:flex;align-items:flex-start;gap:13px">
+            <div class="file-icon pdf">PDF</div>
+            <div style="flex:1">
+              <h1 style="font-size:1.15rem;margin-bottom:5px;font-family:'Syne',sans-serif;font-weight:700">Complete DSA Notes – Unit 3: Trees & Graphs</h1>
+              <p style="color:var(--text2);font-size:0.83rem;line-height:1.6">Comprehensive notes covering Binary Trees, BST, AVL Trees, Graph traversals (BFS/DFS), Dijkstra's Algorithm, and more.</p>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px"><span class="tag">DSA</span><span class="tag">Trees</span><span class="tag">Graphs</span></div>
+            </div>
+          </div>
+          <hr class="divider">
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;text-align:center">
+            <div><div style="font-size:0.7rem;color:var(--text3)">DOWNLOADS</div><div style="font-weight:700;margin-top:3px">847</div></div>
+            <div><div style="font-size:0.7rem;color:var(--text3)">UPVOTES</div><div style="font-weight:700;margin-top:3px;color:var(--accent3)">+124</div></div>
+            <div><div style="font-size:0.7rem;color:var(--text3)">PAGES</div><div style="font-weight:700;margin-top:3px">42</div></div>
+            <div><div style="font-size:0.7rem;color:var(--text3)">SAVES</div><div style="font-weight:700;margin-top:3px">89</div></div>
+          </div>
+        </div>
+        <div class="preview-box" style="margin-bottom:16px"><div class="preview-box-icon">📄</div><p>PDF Preview</p><p style="font-size:0.74rem">Complete DSA Notes – Unit 3.pdf</p></div>
+        <div class="vote-row" style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
+          <button class="vote-btn up" onclick="toggleVote(this)">👍 Upvote <span>124</span></button>
+          <button class="vote-btn down" onclick="toggleVote(this)">👎 <span>3</span></button>
+          <button class="btn btn-primary btn-dl" style="margin-left:auto" onclick="showToast('success','Download started!')">⬇️ Download</button>
+          <button class="btn btn-secondary">🔖 Save</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:16px">Comments <span style="color:var(--text3);font-size:0.82rem" id="comment-count">(3)</span></h3>
+          <div id="note-comments"></div>
+          <div style="display:flex;gap:8px;margin-top:14px">
+            <div class="avatar avatar-sm" id="comment-avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff">?</div>
+            <div style="flex:1;display:flex;gap:7px">
+              <input type="text" placeholder="Add a comment…" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.84rem;outline:none;min-width:0" id="comment-input" onkeydown="if(event.key==='Enter')addComment()">
+              <button class="btn btn-primary" style="padding:8px 12px;flex-shrink:0" onclick="addComment()">Post</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="note-sidebar-col">
+        <div class="card" style="margin-bottom:14px">
+          <h3 style="font-size:0.78rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">Uploaded by</h3>
+          <div style="display:flex;align-items:center;gap:10px">
+            <div class="avatar avatar-md" style="background:linear-gradient(135deg,#10d9a0,#4f8ef7);color:#0d0f14">RS</div>
+            <div><div style="font-weight:700;font-size:0.87rem">Riya Sharma</div><div style="font-size:0.74rem;color:var(--text2)">CS • Year 3</div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:12px;text-align:center">
+            <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:9px"><div style="font-weight:700;font-family:'Syne',sans-serif">36</div><div style="font-size:0.68rem;color:var(--text3)">Uploads</div></div>
+            <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:9px"><div style="font-weight:700;font-family:'Syne',sans-serif;color:var(--accent)">#5</div><div style="font-size:0.68rem;color:var(--text3)">Rank</div></div>
+          </div>
+          <button class="btn btn-ghost" style="width:100%;justify-content:center;margin-top:10px;font-size:0.78rem" onclick="showPage('profile')">View Profile</button>
+        </div>
+        <div class="card">
+          <h3 style="font-size:0.78rem;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:12px">Similar Notes</h3>
+          <div id="similar-notes" style="display:flex;flex-direction:column;gap:9px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: UPLOAD ══════════════ -->
+<div class="page" id="page-upload">
+  <div style="max-width:740px;margin:0 auto;padding:28px 16px">
+    <div style="margin-bottom:24px"><h1 style="font-size:1.4rem">Upload a Note</h1><p style="color:var(--text2);font-size:0.87rem;margin-top:5px">Share your knowledge and earn contribution points</p></div>
+    <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+      <div class="dropzone-icon">📁</div>
+      <p><strong>Drop your file here</strong> or tap to browse</p>
+      <p style="font-size:0.77rem;margin-top:5px;color:var(--text3)">PDF, DOCX, PPT, Images • Max 50MB</p>
+      <div id="dropped-file" style="display:none;margin-top:10px"><div class="badge badge-green">✓ <span id="file-name"></span></div></div>
+    </div>
+    <input type="file" id="file-input" accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.png" onchange="handleFileSelect(this)">
+    <div style="height:20px"></div>
+    <div class="upload-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <div class="input-group" style="grid-column:1/-1"><label>Note Title *</label><input type="text" placeholder="e.g. Complete DSA Notes – Unit 3"></div>
+      <div class="input-group" style="grid-column:1/-1"><label>Description</label><textarea placeholder="Briefly describe what this note covers…"></textarea></div>
+      <div class="input-group"><label>Subject *</label><select id="upload-subject-select"><option value="">Select Subject</option></select></div>
+      <div class="input-group"><label>Category *</label><select><option>Select Category</option><option>Lecture Notes</option><option>Past Papers</option><option>Assignments</option><option>Lab Reports</option></select></div>
+      <div class="input-group"><label>Professor</label><input type="text" placeholder="e.g. Dr. R.K. Sharma"></div>
+      <div class="input-group"><label>Exam Type</label><select><option>Select Type</option><option>Mid-Term</option><option>End-Term</option><option>Quiz</option><option>Practical</option></select></div>
+      <div class="input-group" style="grid-column:1/-1"><label>Tags (comma separated)</label><input type="text" placeholder="e.g. trees, graphs, bfs, dfs"></div>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:6px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="doUpload()" style="flex:1;justify-content:center;min-width:160px">⬆️ Upload Note</button>
+      <button class="btn btn-ghost" onclick="showPage('dashboard')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: SEARCH ══════════════ -->
+<div class="page" id="page-search">
+  <div class="search-hero">
+    <h1 style="font-size:1.35rem;margin-bottom:13px">Search Notes</h1>
+    <div class="big-search">
+      <span style="font-size:1rem;flex-shrink:0">🔍</span>
+      <input type="text" placeholder="Search by title, subject, keyword…" id="search-input" oninput="doSearch()">
+      <button class="btn btn-primary" style="padding:7px 16px;font-size:0.84rem;flex-shrink:0" onclick="doSearch()">Search</button>
+    </div>
+    <div style="display:flex;gap:7px;margin-top:12px;padding-bottom:20px;flex-wrap:wrap;align-items:center">
+      <span style="font-size:0.78rem;color:var(--text3)">Popular:</span>
+      <span class="tag" style="cursor:pointer" onclick="setSearch('DSA')">DSA</span>
+      <span class="tag" style="cursor:pointer" onclick="setSearch('OS')">OS</span>
+      <span class="tag" style="cursor:pointer" onclick="setSearch('DBMS')">DBMS</span>
+      <span class="tag" style="cursor:pointer" onclick="setSearch('ML')">ML</span>
+      <span class="tag" style="cursor:pointer" onclick="setSearch('Calculus')">Calculus</span>
+    </div>
+  </div>
+  <!-- Branch filter tabs -->
+  <div style="padding:16px 16px 0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+    <span style="font-size:0.78rem;color:var(--text3);margin-right:4px">Branch:</span>
+    <button class="badge badge-blue" style="cursor:pointer;border:none" id="search-branch-filter-all" onclick="setSearchBranchFilter('All')">All</button>
+    <div id="search-branch-filters"></div>
+  </div>
+  <div class="search-layout" style="display:grid;grid-template-columns:200px 1fr;gap:20px;padding:16px 16px 20px">
+    <div class="filter-panel search-filters-wrap" style="position:sticky;top:80px;height:fit-content">
+      <h3>Filters</h3>
+      <div class="filter-group">
+        <label>Category</label>
+        <label class="filter-check"><input type="checkbox"> Lecture Notes</label>
+        <label class="filter-check"><input type="checkbox"> Past Papers</label>
+        <label class="filter-check"><input type="checkbox"> Assignments</label>
+      </div>
+      <div class="filter-group">
+        <label>File Type</label>
+        <label class="filter-check"><input type="checkbox"> PDF</label>
+        <label class="filter-check"><input type="checkbox"> Word (DOCX)</label>
+        <label class="filter-check"><input type="checkbox"> PowerPoint</label>
+      </div>
+      <button class="btn btn-ghost" style="width:100%;justify-content:center;font-size:0.78rem">Clear Filters</button>
+    </div>
+    <div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:10px;flex-wrap:wrap">
+        <p style="color:var(--text2);font-size:0.84rem"><strong id="search-count" style="color:var(--text)">0 results</strong> found</p>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px" onclick="toggleMobileFilters()">⚙️ Filter</button>
+          <select style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;color:var(--text);font-family:'DM Sans',sans-serif;outline:none;font-size:0.82rem">
+            <option>Most Relevant</option><option>Most Recent</option><option>Most Downloaded</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-3" id="search-results"></div>
+      <div id="no-results" style="display:none" class="empty-state"><div class="es-icon">🔍</div><h3>No results found</h3><p>Try adjusting your search or branch filter</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: PROFILE ══════════════ -->
+<div class="page" id="page-profile">
+  <div class="profile-hero">
+    <div class="avatar avatar-lg" id="profile-avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff">?</div>
+    <div class="profile-info" style="flex:1;min-width:180px">
+      <h1 id="profile-name">Student</h1>
+      <p id="profile-meta">Branch • Year • University</p>
+      <div class="profile-badges">
+        <span class="badge badge-yellow">🏆 Top Contributor</span>
+        <span class="badge badge-green" id="profile-branch-badge">✓ Branch</span>
+        <span class="badge badge-blue">🔥 10-day Streak</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;text-align:center;width:100%">
+      <div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800">24</div><div style="font-size:0.72rem;color:var(--text3)">Uploads</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800">1.2K</div><div style="font-size:0.72rem;color:var(--text3)">Downloads</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent3)">342</div><div style="font-size:0.72rem;color:var(--text3)">Upvotes</div></div>
+      <div><div style="font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--accent)">#12</div><div style="font-size:0.72rem;color:var(--text3)">Rank</div></div>
+    </div>
+  </div>
+  <div style="padding:20px 16px">
+    <div class="card" style="margin-bottom:20px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px">
+        <span style="font-size:0.83rem;font-weight:600">Progress to <span style="color:var(--accent)">#10</span></span>
+        <span class="badge badge-blue">80%</span>
+      </div>
+      <div class="progress"><div class="progress-fill" style="width:80%"></div></div>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'tab-uploads')">Uploads (24)</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-saved')">Saved (18)</button>
+      <button class="tab-btn" onclick="switchTab(this,'tab-activity')">Activity</button>
+    </div>
+    <div class="tab-pane active" id="tab-uploads"><div class="grid-3" id="profile-uploads"></div></div>
+    <div class="tab-pane" id="tab-saved"><div class="grid-3" id="profile-saved"></div></div>
+    <div class="tab-pane" id="tab-activity"><div style="max-width:560px" id="profile-activity"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: LEADERBOARD ══════════════ -->
+<div class="page" id="page-leaderboard">
+  <div style="max-width:860px;margin:0 auto;padding:28px 16px">
+    <div style="text-align:center;margin-bottom:32px"><h1 style="font-size:1.7rem">🏆 Leaderboard</h1><p style="color:var(--text2);margin-top:6px;font-size:0.87rem">Top contributors this month</p></div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(this,'lb-global')">Global</button>
+      <button class="tab-btn" onclick="switchTab(this,'lb-dept')">By Branch</button>
+      <button class="tab-btn" onclick="switchTab(this,'lb-monthly')">Champions</button>
+    </div>
+    <div class="tab-pane active" id="lb-global"><div class="card" style="padding:6px 0"><div id="lb-list"></div></div></div>
+    <div class="tab-pane" id="lb-dept"><div class="grid-2" id="lb-dept-grid"></div></div>
+    <div class="tab-pane" id="lb-monthly">
+      <div style="text-align:center;padding:36px 16px">
+        <div style="font-size:3.5rem;margin-bottom:14px">🥇</div>
+        <h2 style="font-size:1.3rem;margin-bottom:5px">March 2025 Champion</h2>
+        <div class="avatar avatar-lg" style="background:linear-gradient(135deg,#f7c04f,#f7604f);color:#fff;margin:18px auto">PS</div>
+        <h3 style="font-size:1.2rem">Priya Singh</h3>
+        <p style="color:var(--text2);margin:5px 0 14px;font-size:0.85rem">Electronics • Year 4</p>
+        <div style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap">
+          <div><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--warn)">18</div><div style="font-size:0.78rem;color:var(--text3)">Uploads</div></div>
+          <div><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--accent3)">986</div><div style="font-size:0.78rem;color:var(--text3)">Downloads</div></div>
+          <div><div style="font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800;color:var(--accent)">247</div><div style="font-size:0.78rem;color:var(--text3)">Upvotes</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: GROUPS ══════════════ -->
+<div class="page" id="page-groups">
+  <div style="padding:24px 16px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px">
+      <div><h1 style="font-size:1.4rem">Study Groups</h1><p style="color:var(--text2);font-size:0.86rem;margin-top:3px">Collaborate with peers</p></div>
+      <button class="btn btn-primary" style="font-size:0.84rem;padding:9px 16px" onclick="openModal('group-modal')">+ Create Group</button>
+    </div>
+    <div style="margin-bottom:24px"><h2 style="font-size:0.95rem;font-weight:700;margin-bottom:12px">My Groups</h2><div class="grid-3" id="my-groups"></div></div>
+    <div><h2 style="font-size:0.95rem;font-weight:700;margin-bottom:12px">Discover Groups</h2><div class="grid-3" id="all-groups"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE: SETTINGS ══════════════ -->
+<div class="page" id="page-settings">
+  <div style="max-width:680px;margin:0 auto;padding:24px 16px">
+    <h1 style="font-size:1.4rem;margin-bottom:22px">Settings</h1>
+    <div class="settings-section">
+      <h3>Edit Profile</h3>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:18px">
+        <div class="avatar avatar-lg" id="settings-avatar" style="background:linear-gradient(135deg,#4f8ef7,#7c3aed);color:#fff">?</div>
+        <div>
+          <button class="btn btn-ghost" style="font-size:0.8rem">Change Avatar</button>
+          <div style="font-size:0.76rem;color:var(--text3);margin-top:4px" id="settings-branch-label">Branch: —</div>
+        </div>
+      </div>
+      <div class="settings-name-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div class="input-group"><label>First Name</label><input type="text" id="settings-fname"></div>
+        <div class="input-group"><label>Last Name</label><input type="text" id="settings-lname"></div>
+        <div class="input-group"><label>Email</label><input type="email" id="settings-email"></div>
+        <div class="input-group"><label>Year</label><select id="settings-year"><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option></select></div>
+        <div class="input-group" style="grid-column:1/-1"><label>Bio</label><textarea id="settings-bio" placeholder="Tell others about yourself…"></textarea></div>
+      </div>
+      <div style="margin-bottom:16px">
+        <label style="font-size:0.8rem;font-weight:600;color:var(--text2);display:block;margin-bottom:8px">Change Branch</label>
+        <div class="branch-grid" id="settings-branch-grid"></div>
+        <input type="hidden" id="settings-branch">
+      </div>
+      <button class="btn btn-primary" onclick="saveSettings()">Save Changes</button>
+    </div>
+    <div class="settings-section">
+      <h3>Notifications</h3>
+      <div class="toggle-row"><div class="toggle-label"><h4>New Comments</h4><p>When someone comments on your notes</p></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div class="toggle-label"><h4>Upvote Alerts</h4><p>When your note gets upvoted</p></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div class="toggle-label"><h4>Download Milestones</h4></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div class="toggle-label"><h4>Weekly Summary</h4></div><button class="toggle" onclick="this.classList.toggle('on')"></button></div>
+    </div>
+    <div class="settings-section">
+      <h3>Privacy</h3>
+      <div class="toggle-row"><div class="toggle-label"><h4>Public Profile</h4><p>Others can see your profile</p></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+      <div class="toggle-row"><div class="toggle-label"><h4>Show on Leaderboard</h4></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+    </div>
+    <div class="settings-section" style="border-color:rgba(247,96,79,0.3)">
+      <h3 style="color:var(--danger)">Danger Zone</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+        <div><p style="font-size:0.84rem;font-weight:600">Delete Account</p><p style="font-size:0.76rem;color:var(--text2)">Permanently delete your account</p></div>
+        <button class="btn" style="background:rgba(247,96,79,0.15);color:var(--danger);border:1px solid rgba(247,96,79,0.3);font-size:0.84rem" onclick="showToast('error','Contact support to delete account')">Delete</button>
+      </div>
+    </div>
+    <button class="btn btn-ghost" style="color:var(--danger);border-color:rgba(247,96,79,0.3);margin-bottom:20px" onclick="doLogout()">🚪 Sign Out</button>
+  </div>
+</div>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="modal-overlay" id="group-modal" onclick="if(event.target===this)closeModal('group-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('group-modal')">✕</button>
+    <h2 style="font-size:1.1rem;margin-bottom:5px">Create Study Group</h2>
+    <p style="color:var(--text2);font-size:0.83rem;margin-bottom:20px">Bring students together around a subject</p>
+    <div class="input-group"><label>Group Name *</label><input type="text" placeholder="e.g. DSA Masters 2025"></div>
+    <div class="input-group"><label>Subject</label><select id="group-subject-select"><option>Select Subject</option></select></div>
+    <div class="input-group"><label>Description</label><textarea placeholder="What will this group focus on?"></textarea></div>
+    <div class="input-group"><label>Privacy</label><select><option>Public – Anyone can join</option><option>Private – Invite only</option></select></div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="createGroup()">Create Group</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="chat-modal" onclick="if(event.target===this)closeModal('chat-modal')">
+  <div class="modal" style="max-width:600px">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('chat-modal')">✕</button>
+    <h2 style="font-size:1.05rem;margin-bottom:3px" id="chat-group-name">Group Chat</h2>
+    <p style="font-size:0.77rem;color:var(--text3);margin-bottom:18px">14 members online</p>
+    <div class="chat-box" id="chat-box"></div>
+    <div style="display:flex;gap:8px">
+      <input type="text" placeholder="Type a message…" id="chat-input" style="flex:1;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 13px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:0.84rem;outline:none;min-width:0" onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="btn btn-primary" style="padding:10px 14px;flex-shrink:0" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="filter-modal" onclick="if(event.target===this)closeModal('filter-modal')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <button class="modal-close" onclick="closeModal('filter-modal')">✕</button>
+    <h2 style="font-size:1.05rem;margin-bottom:18px">Filters</h2>
+    <div class="filter-group"><label>Category</label>
+      <label class="filter-check"><input type="checkbox"> Lecture Notes</label>
+      <label class="filter-check"><input type="checkbox"> Past Papers</label>
+      <label class="filter-check"><input type="checkbox"> Assignments</label>
+    </div>
+    <div class="filter-group"><label>File Type</label>
+      <label class="filter-check"><input type="checkbox"> PDF</label>
+      <label class="filter-check"><input type="checkbox"> Word (DOCX)</label>
+      <label class="filter-check"><input type="checkbox"> PowerPoint</label>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:4px">
+      <button class="btn btn-primary" style="flex:1;justify-content:center" onclick="closeModal('filter-modal')">Apply Filters</button>
+      <button class="btn btn-ghost" onclick="closeModal('filter-modal')">Clear</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ══════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════ -->
+<script>
+/* ════════════════════════════════════════
+   DATA
+════════════════════════════════════════ */
+
+// All branches with their metadata
+const BRANCHES = {
+  'Computer Science': { icon:'💻', code:'CS', color:'linear-gradient(135deg,#1a2a4a,#172040)', subjects:['CS101','CS202','CS303','CS401','MA101'] },
+  'Electronics':      { icon:'⚡', code:'EC', color:'linear-gradient(135deg,#1a3a3a,#122828)', subjects:['EC301','EC202','EC103','MA101','PH101'] },
+  'Mechanical':       { icon:'⚙️', code:'ME', color:'linear-gradient(135deg,#3a2a1a,#2a1e12)', subjects:['ME201','ME301','ME102','MA101','PH101'] },
+  'Civil':            { icon:'🏗️', code:'CE', color:'linear-gradient(135deg,#3a1a2a,#2a1220)', subjects:['CE101','CE202','CE303','MA101','PH101'] },
+  'Mathematics':      { icon:'📐', code:'MA', color:'linear-gradient(135deg,#2a1a3a,#201228)', subjects:['MA101','MA201','MA301','MA401','CS101'] },
+  'Physics':          { icon:'🔬', code:'PH', color:'linear-gradient(135deg,#1a3a2a,#162a20)', subjects:['PH101','PH202','PH303','MA101','MA201'] },
+};
+
+// All subjects
+const ALL_SUBJECTS = [
+  { code:'CS101', name:'Data Structures & Algo', branch:'Computer Science', count:142, cls:'sc-1' },
+  { code:'CS202', name:'Operating Systems',      branch:'Computer Science', count:113, cls:'sc-4' },
+  { code:'CS303', name:'Database Management',    branch:'Computer Science', count:98,  cls:'sc-2' },
+  { code:'CS401', name:'Machine Learning',       branch:'Computer Science', count:76,  cls:'sc-5' },
+  { code:'EC301', name:'Digital Circuits',       branch:'Electronics',      count:87,  cls:'sc-3' },
+  { code:'EC202', name:'Signals & Systems',      branch:'Electronics',      count:74,  cls:'sc-6' },
+  { code:'EC103', name:'Microprocessors',        branch:'Electronics',      count:62,  cls:'sc-1' },
+  { code:'ME201', name:'Thermodynamics',         branch:'Mechanical',       count:81,  cls:'sc-4' },
+  { code:'ME301', name:'Fluid Mechanics',        branch:'Mechanical',       count:64,  cls:'sc-2' },
+  { code:'ME102', name:'Manufacturing Proc.',    branch:'Mechanical',       count:58,  cls:'sc-5' },
+  { code:'CE101', name:'Surveying',              branch:'Civil',            count:49,  cls:'sc-3' },
+  { code:'CE202', name:'Structural Analysis',    branch:'Civil',            count:67,  cls:'sc-6' },
+  { code:'CE303', name:'Geotechnical Engg',      branch:'Civil',            count:53,  cls:'sc-1' },
+  { code:'MA101', name:'Engg Mathematics I',     branch:'Mathematics',      count:124, cls:'sc-2' },
+  { code:'MA201', name:'Calculus III',           branch:'Mathematics',      count:98,  cls:'sc-5' },
+  { code:'MA301', name:'Linear Algebra',         branch:'Mathematics',      count:84,  cls:'sc-4' },
+  { code:'MA401', name:'Probability & Stats',    branch:'Mathematics',      count:71,  cls:'sc-3' },
+  { code:'PH101', name:'Engineering Physics',    branch:'Physics',          count:89,  cls:'sc-6' },
+  { code:'PH202', name:'Quantum Mechanics',      branch:'Physics',          count:67,  cls:'sc-1' },
+  { code:'PH303', name:'Optics',                 branch:'Physics',          count:54,  cls:'sc-2' },
+];
+
+// All notes — every note tagged with branch
+const ALL_NOTES = [
+  { id:1,  title:'Complete DSA Notes – Trees & Graphs',       subject:'CS101', branch:'Computer Science', type:'PDF', category:'Lecture Notes', downloads:847,  upvotes:124, author:'Riya Sharma',  time:'2 days ago',  tags:['DSA','Trees','Graphs'] },
+  { id:2,  title:'Calculus III – Integration Techniques',     subject:'MA201', branch:'Mathematics',      type:'PDF', category:'Lecture Notes', downloads:621,  upvotes:89,  author:'Karan Mehta',  time:'4 days ago',  tags:['Calculus','Integration'] },
+  { id:3,  title:'Digital Circuits – End-Term 2024',          subject:'EC301', branch:'Electronics',      type:'PDF', category:'Past Papers',   downloads:1104, upvotes:203, author:'Priya Singh',  time:'1 week ago',  tags:['Circuits','Exam'] },
+  { id:4,  title:'OS – Process Scheduling Algorithms',        subject:'CS202', branch:'Computer Science', type:'DOC', category:'Lecture Notes', downloads:430,  upvotes:67,  author:'Aryan Kumar',  time:'3 days ago',  tags:['OS','Scheduling'] },
+  { id:5,  title:'Fluid Mechanics – Lab Report 4',            subject:'ME301', branch:'Mechanical',       type:'PDF', category:'Lab Reports',   downloads:215,  upvotes:34,  author:'Sneha Joshi',  time:'5 days ago',  tags:['Fluids','Lab'] },
+  { id:6,  title:'Machine Learning – Neural Networks PPT',    subject:'CS401', branch:'Computer Science', type:'PPT', category:'Lecture Notes', downloads:768,  upvotes:145, author:'Dev Patel',    time:'6 days ago',  tags:['ML','Neural Networks'] },
+  { id:7,  title:'Engineering Maths – Mid-Term 2023',         subject:'MA101', branch:'Mathematics',      type:'PDF', category:'Past Papers',   downloads:932,  upvotes:178, author:'Aarav Shah',   time:'2 weeks ago', tags:['Maths','Exam'] },
+  { id:8,  title:'DBMS – SQL Query Notes',                    subject:'CS303', branch:'Computer Science', type:'PDF', category:'Lecture Notes', downloads:512,  upvotes:92,  author:'Nisha Rao',    time:'1 day ago',   tags:['DBMS','SQL'] },
+  { id:9,  title:'Thermodynamics – Cycle Analysis',           subject:'ME201', branch:'Mechanical',       type:'DOC', category:'Assignments',   downloads:318,  upvotes:58,  author:'Rahul Verma',  time:'3 days ago',  tags:['Thermo','Cycles'] },
+  { id:10, title:'Computer Networks – OSI Model',             subject:'CS202', branch:'Computer Science', type:'PDF', category:'Lecture Notes', downloads:390,  upvotes:78,  author:'Riya Sharma',  time:'5 days ago',  tags:['Networks','OSI'] },
+  { id:11, title:'Algorithms – Greedy & Dynamic Programming', subject:'CS101', branch:'Computer Science', type:'PDF', category:'Lecture Notes', downloads:620,  upvotes:110, author:'Dev Patel',    time:'1 week ago',  tags:['DP','Algorithms'] },
+  { id:12, title:'Signals & Systems – Fourier Transform',     subject:'EC202', branch:'Electronics',      type:'PDF', category:'Lecture Notes', downloads:487,  upvotes:91,  author:'Rahul Verma',  time:'4 days ago',  tags:['Signals','Fourier'] },
+  { id:13, title:'Microprocessors – 8085 Architecture',       subject:'EC103', branch:'Electronics',      type:'DOC', category:'Lecture Notes', downloads:356,  upvotes:64,  author:'Priya Singh',  time:'3 days ago',  tags:['8085','Microprocessor'] },
+  { id:14, title:'VLSI Design – CMOS Logic Gates',            subject:'EC301', branch:'Electronics',      type:'PPT', category:'Lecture Notes', downloads:278,  upvotes:49,  author:'Rahul Verma',  time:'6 days ago',  tags:['VLSI','CMOS'] },
+  { id:15, title:'Manufacturing – Casting & Welding',         subject:'ME102', branch:'Mechanical',       type:'PDF', category:'Lecture Notes', downloads:244,  upvotes:42,  author:'Sneha Joshi',  time:'1 week ago',  tags:['Manufacturing','Casting'] },
+  { id:16, title:'Strength of Materials – Stress Analysis',   subject:'ME301', branch:'Mechanical',       type:'PDF', category:'Lecture Notes', downloads:302,  upvotes:55,  author:'Aarav Shah',   time:'2 days ago',  tags:['SOM','Stress'] },
+  { id:17, title:'Structural Analysis – Beams & Frames',      subject:'CE202', branch:'Civil',            type:'PDF', category:'Lecture Notes', downloads:198,  upvotes:37,  author:'Nisha Rao',    time:'4 days ago',  tags:['Structures','Beams'] },
+  { id:18, title:'Geotechnical Engg – Soil Properties',       subject:'CE303', branch:'Civil',            type:'DOC', category:'Lecture Notes', downloads:167,  upvotes:29,  author:'Aarav Shah',   time:'1 week ago',  tags:['Soil','Geotech'] },
+  { id:19, title:'Surveying – Total Station & GPS',           subject:'CE101', branch:'Civil',            type:'PDF', category:'Lecture Notes', downloads:143,  upvotes:24,  author:'Nisha Rao',    time:'5 days ago',  tags:['Surveying','GPS'] },
+  { id:20, title:'Linear Algebra – Eigenvalues & Vectors',    subject:'MA301', branch:'Mathematics',      type:'PDF', category:'Lecture Notes', downloads:445,  upvotes:83,  author:'Karan Mehta',  time:'3 days ago',  tags:['LinearAlgebra','Eigen'] },
+  { id:21, title:'Probability & Statistics – Full Notes',     subject:'MA401', branch:'Mathematics',      type:'PPT', category:'Lecture Notes', downloads:378,  upvotes:69,  author:'Riya Sharma',  time:'6 days ago',  tags:['Probability','Stats'] },
+  { id:22, title:'Quantum Mechanics – Wave Functions',        subject:'PH202', branch:'Physics',          type:'PDF', category:'Lecture Notes', downloads:334,  upvotes:62,  author:'Karan Mehta',  time:'5 days ago',  tags:['Quantum','WaveFunction'] },
+  { id:23, title:'Optics – Interference & Diffraction',       subject:'PH303', branch:'Physics',          type:'DOC', category:'Lecture Notes', downloads:289,  upvotes:51,  author:'Dev Patel',    time:'1 week ago',  tags:['Optics','Diffraction'] },
+  { id:24, title:'Engineering Physics – Full Notes',          subject:'PH101', branch:'Physics',          type:'PDF', category:'Lecture Notes', downloads:256,  upvotes:46,  author:'Priya Singh',  time:'3 days ago',  tags:['Physics','Mechanics'] },
+  { id:25, title:'Engg Maths I – Full Syllabus Notes',        subject:'MA101', branch:'Mathematics',      type:'PDF', category:'Lecture Notes', downloads:701,  upvotes:134, author:'Aarav Shah',   time:'2 days ago',  tags:['Maths','Calculus'] },
+];
+
+const USERS = [
+  { initials:'RS', name:'Riya Sharma',  dept:'Computer Science', pts:1240, rank:1, uploads:36, color:'linear-gradient(135deg,#10d9a0,#4f8ef7)' },
+  { initials:'PS', name:'Priya Singh',  dept:'Electronics',      pts:1180, rank:2, uploads:28, color:'linear-gradient(135deg,#f7c04f,#f7604f)' },
+  { initials:'KM', name:'Karan Mehta',  dept:'Mathematics',      pts:1020, rank:3, uploads:24, color:'linear-gradient(135deg,#7c3aed,#4f8ef7)' },
+  { initials:'DP', name:'Dev Patel',    dept:'Computer Science', pts:880,  rank:4, uploads:19, color:'linear-gradient(135deg,#f7604f,#f7c04f)' },
+  { initials:'AS', name:'Aarav Shah',   dept:'Mechanical',       pts:760,  rank:5, uploads:17, color:'linear-gradient(135deg,#4f8ef7,#10d9a0)' },
+  { initials:'NR', name:'Nisha Rao',    dept:'Civil',            pts:640,  rank:6, uploads:14, color:'linear-gradient(135deg,#f7c04f,#10d9a0)' },
+  { initials:'SJ', name:'Sneha Joshi',  dept:'Mechanical',       pts:580,  rank:7, uploads:12, color:'linear-gradient(135deg,#a78bfa,#7c3aed)' },
+  { initials:'RV', name:'Rahul Verma',  dept:'Electronics',      pts:510,  rank:8, uploads:11, color:'linear-gradient(135deg,#10d9a0,#f7c04f)' },
+];
+
+const ACTIVITIES = [
+  { text:'<strong>Riya Sharma</strong> upvoted your note <em>DSA Trees & Graphs</em>', time:'5 min ago',  color:'var(--accent3)' },
+  { text:'Your note reached <strong>500 downloads</strong>! 🎉',                        time:'1 hr ago',   color:'var(--warn)'   },
+  { text:'<strong>Karan Mehta</strong> commented on <em>OS – Process Scheduling</em>', time:'3 hrs ago',  color:'var(--accent)'  },
+  { text:'You earned the <strong>Consistent Contributor</strong> badge',                time:'Yesterday',  color:'#a78bfa'        },
+  { text:'<strong>Dev Patel</strong> saved your note <em>ML – Neural Networks</em>',   time:'Yesterday',  color:'var(--accent3)' },
+];
+
+const GROUPS_DATA = [
+  { name:'DSA Masters 2025',     subject:'CS101', branch:'Computer Science', members:24, desc:'Weekly problem solving for competitive programming.', mine:true  },
+  { name:'Calculus Study Circle',subject:'MA201', branch:'Mathematics',      members:16, desc:'Collaborative learning for MA201 — all welcome.',     mine:true  },
+  { name:'ML Reading Group',     subject:'CS401', branch:'Computer Science', members:31, desc:'Papers on neural networks and transformers.',          mine:false },
+  { name:'Circuit Breakers',     subject:'EC301', branch:'Electronics',      members:19, desc:'Digital electronics enthusiasts.',                     mine:false },
+  { name:'OS Concepts Hub',      subject:'CS202', branch:'Computer Science', members:22, desc:'Deep-dive into OS — scheduling & memory mgmt.',       mine:false },
+  { name:'Thermo Titans',        subject:'ME201', branch:'Mechanical',       members:18, desc:'Thermodynamics problem sets and exam prep.',           mine:false },
+  { name:'Civil Structures Hub', subject:'CE202', branch:'Civil',            members:11, desc:'Structural analysis study group.',                     mine:false },
+  { name:'Quantum Explorers',    subject:'PH202', branch:'Physics',          members:9,  desc:'Physics deep dives — quantum & optics.',              mine:false },
+];
+
+const CHAT_HISTORY = [
+  { from:'Riya Sharma', text:'Did everyone finish the BFS assignment?', me:false },
+  { from:'Dev Patel',   text:'Yeah! Used adjacency list. Anyone try matrix?', me:false },
+  { from:'You',         text:'Matrix works but BFS with list is more efficient.', me:true },
+  { from:'Karan Mehta', text:'Sharing my solution in resources section!', me:false },
+];
+
+/* ════════════════════════════════════════
+   STATE
+════════════════════════════════════════ */
+let isLoggedIn = false;
+let pendingPage = null;
+let currentBranch = '';          // set on register/login
+let currentUser = {};
+let currentSubjectCode = null;   // for subject page
+let searchBranchFilter = 'All';
+
+let comments = [
+  { name:'Karan Mehta', initials:'KM', color:'linear-gradient(135deg,#7c3aed,#4f8ef7)', text:'This is incredibly well organized! AVL rotation diagrams really helped.', time:'2 hours ago' },
+  { name:'Dev Patel',   initials:'DP', color:'linear-gradient(135deg,#f7604f,#f7c04f)', text:'Thanks for sharing! Could you also upload notes for Unit 4?', time:'5 hours ago' },
+  { name:'Sneha Joshi', initials:'SJ', color:'linear-gradient(135deg,#a78bfa,#7c3aed)', text:'Perfect for the upcoming mid-term. Saving this!', time:'1 day ago' },
+];
+
+/* ════════════════════════════════════════
+   HELPERS — BRANCH
+════════════════════════════════════════ */
+function getSubjectsForBranch(branch) {
+  if(!branch) return ALL_SUBJECTS;
+  const codes = BRANCHES[branch] ? BRANCHES[branch].subjects : [];
+  return ALL_SUBJECTS.filter(s => codes.includes(s.code));
+}
+
+function getNotesForBranch(branch) {
+  if(!branch) return ALL_NOTES;
+  const codes = BRANCHES[branch] ? BRANCHES[branch].subjects : [];
+  return ALL_NOTES.filter(n => codes.includes(n.subject));
+}
+
+function getNotesForSubject(code) {
+  return ALL_NOTES.filter(n => n.subject === code);
+}
+
+function getInitials(fname, lname) {
+  return ((fname||'?')[0] + (lname||'?')[0]).toUpperCase();
+}
+
+/* ════════════════════════════════════════
+   BRANCH GRID (register / settings)
+════════════════════════════════════════ */
+function buildBranchGrid(containerId, hiddenId, selectedVal) {
+  const grid = document.getElementById(containerId);
+  if(!grid) return;
+  grid.innerHTML = Object.entries(BRANCHES).map(([name, b]) => `
+    <div class="branch-opt${selectedVal===name?' selected':''}" onclick="selectBranch('${containerId}','${hiddenId}','${name}')">
+      <div class="b-icon">${b.icon}</div>
+      <div class="b-name">${name}</div>
+      <div class="b-sub">${b.subjects.length} subjects</div>
+    </div>`).join('');
+}
+
+function selectBranch(gridId, hiddenId, name) {
+  document.getElementById(hiddenId).value = name;
+  document.querySelectorAll(`#${gridId} .branch-opt`).forEach(el => el.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const err = document.getElementById('branch-error');
+  if(err) err.style.display = 'none';
+}
+
+/* ════════════════════════════════════════
+   NAV / MODAL
+════════════════════════════════════════ */
+const PROTECTED = ['dashboard','upload','profile','groups','settings','note','subject'];
+
+function showPage(id) {
+  if(PROTECTED.includes(id) && !isLoggedIn) {
+    pendingPage = id;
+    id = 'login';
+    setTimeout(() => { const h = document.getElementById('login-hint'); if(h) h.style.display='block'; }, 50);
+  }
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const target = document.getElementById('page-' + id);
+  if(!target) return;
+  target.classList.add('active');
+  window.scrollTo(0,0);
+  const showBN = isLoggedIn && !['landing','login','register'].includes(id);
+  document.getElementById('bottom-nav').style.display = showBN ? 'flex' : 'none';
+  if(id==='dashboard')   renderDashboard();
+  if(id==='leaderboard') renderLeaderboard();
+  if(id==='subject')     renderSubjectPage();
+  if(id==='search')      renderSearch();
+  if(id==='note')        renderNote();
+  if(id==='profile')     renderProfile();
+  if(id==='groups')      renderGroups();
+  if(id==='settings')    renderSettingsPage();
+  if(id==='register')    buildBranchGrid('branch-grid','reg-branch','');
+  if(id==='upload')      populateUploadSubjects();
+}
+
+function openModal(id)  { document.getElementById(id).classList.add('open');  document.body.classList.add('modal-open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); document.body.classList.remove('modal-open'); }
+function setActiveBtn(id) { document.querySelectorAll('.bottom-nav-btn').forEach(b=>b.classList.remove('active')); const el=document.getElementById(id); if(el) el.classList.add('active'); }
+function toggleMobileFilters() { openModal('filter-modal'); }
+
+/* ════════════════════════════════════════
+   AUTH
+════════════════════════════════════════ */
+function doLogin() {
+  // Simulate: pick a branch for demo login (Computer Science default)
+  finishLogin('Aryan', 'Kumar', 'aryan@vnit.ac.in', 'Computer Science', '3');
+}
+
+function doRegister() {
+  const fname  = document.getElementById('reg-fname').value.trim() || 'Student';
+  const lname  = document.getElementById('reg-lname').value.trim() || '';
+  const email  = document.getElementById('reg-email').value.trim() || 'student@university.edu';
+  const branch = document.getElementById('reg-branch').value;
+  const year   = document.getElementById('reg-year').value;
+  if(!branch) { document.getElementById('branch-error').style.display='block'; return; }
+  finishLogin(fname, lname, email, branch, year);
+  showToast('success', `Welcome to NoteVault, ${fname}! 🎉`);
+}
+
+function finishLogin(fname, lname, email, branch, year) {
+  isLoggedIn = true;
+  currentBranch = branch;
+  currentUser = { fname, lname, email, branch, year, initials: getInitials(fname, lname) };
+  document.getElementById('nav-links-public').style.display = 'none';
+  document.getElementById('nav-links-auth').style.display   = 'flex';
+  // Update nav avatar
+  const nav = document.getElementById('nav-avatar');
+  if(nav) { nav.textContent = currentUser.initials; nav.style.background = BRANCHES[branch]?.color || 'linear-gradient(135deg,#4f8ef7,#7c3aed)'; }
+  const dest = pendingPage || 'dashboard';
+  pendingPage = null;
+  showPage(dest);
+  setActiveBtn('bn-home');
+}
+
+function doLogout() {
+  isLoggedIn = false; currentBranch = ''; currentUser = {};
+  document.getElementById('nav-links-public').style.display = 'flex';
+  document.getElementById('nav-links-auth').style.display   = 'none';
+  document.getElementById('bottom-nav').style.display = 'none';
+  showToast('success', 'Signed out successfully.');
+  showPage('landing');
+}
+
+/* ════════════════════════════════════════
+   TOAST
+════════════════════════════════════════ */
+function showToast(type, msg) {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type==='success'?'✅':'❌'}</span> ${msg}`;
+  c.appendChild(t);
+  setTimeout(()=>t.style.opacity='0', 2700);
+  setTimeout(()=>t.remove(), 3100);
+}
+
+/* ════════════════════════════════════════
+   VOTE / FILE / COMMENT / CHAT / TABS
+════════════════════════════════════════ */
+function toggleVote(btn) {
+  const was = btn.classList.contains('active');
+  document.querySelectorAll('.vote-btn').forEach(b=>b.classList.remove('active'));
+  if(!was) btn.classList.add('active');
+  showToast('success', was ? 'Vote removed' : btn.classList.contains('up') ? 'Upvoted! 👍' : 'Downvoted');
+}
+function handleFileSelect(input) { if(input.files.length) showFile(input.files[0].name); }
+function handleDrop(e) { e.preventDefault(); document.getElementById('dropzone').classList.remove('drag-over'); if(e.dataTransfer.files.length) showFile(e.dataTransfer.files[0].name); }
+function showFile(name) { document.getElementById('file-name').textContent=name; document.getElementById('dropped-file').style.display='block'; }
+function doUpload() { showToast('success','Note uploaded! +50 pts earned 🎉'); setTimeout(()=>showPage('dashboard'),800); }
+
+function addComment() {
+  const input = document.getElementById('comment-input');
+  if(!input.value.trim()) return;
+  comments.unshift({ name: currentUser.fname||'You', initials: currentUser.initials||'?', color: BRANCHES[currentBranch]?.color||'linear-gradient(135deg,#4f8ef7,#7c3aed)', text: input.value.trim(), time:'Just now' });
+  input.value=''; renderComments();
+}
+function renderComments() {
+  const el = document.getElementById('note-comments');
+  if(!el) return;
+  el.innerHTML = comments.map(c=>`
+    <div class="comment">
+      <div class="avatar avatar-sm" style="background:${c.color};color:#fff">${c.initials}</div>
+      <div class="comment-body">
+        <div class="comment-header"><span class="comment-name">${c.name}</span><span class="comment-time">${c.time}</span></div>
+        <div class="comment-text">${c.text}</div>
+      </div>
+    </div>`).join('');
+  const cc = document.getElementById('comment-count');
+  if(cc) cc.textContent = `(${comments.length})`;
+}
+function openChat(btnOrName) {
+  const gn = (typeof btnOrName==='string') ? btnOrName : btnOrName.dataset.name;
+  document.getElementById('chat-group-name').textContent = gn;
+  const box = document.getElementById('chat-box');
+  box.innerHTML = CHAT_HISTORY.map(m=>`
+    <div class="chat-msg ${m.me?'me':''}">
+      ${!m.me?`<div class="chat-msg-name">${m.from}</div>`:''}
+      <div class="chat-bubble">${m.text}</div>
+    </div>`).join('');
+  box.scrollTop=box.scrollHeight;
+  openModal('chat-modal');
+}
+function sendChat() {
+  const input=document.getElementById('chat-input');
+  if(!input.value.trim()) return;
+  const box=document.getElementById('chat-box');
+  const msg=document.createElement('div'); msg.className='chat-msg me';
+  msg.innerHTML=`<div class="chat-bubble">${input.value}</div>`;
+  box.appendChild(msg); box.scrollTop=box.scrollHeight; input.value='';
+}
+function switchTab(btn, targetId) {
+  const p=btn.closest('.page')||document;
+  p.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  p.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(targetId).classList.add('active');
+}
+function createGroup() { closeModal('group-modal'); showToast('success','Study group created!'); }
+function saveSettings() {
+  const fname  = document.getElementById('settings-fname').value.trim();
+  const lname  = document.getElementById('settings-lname').value.trim();
+  const branch = document.getElementById('settings-branch').value || currentBranch;
+  const year   = document.getElementById('settings-year').value;
+  if(fname) currentUser.fname = fname;
+  if(lname) currentUser.lname = lname;
+  if(branch) { currentUser.branch = branch; currentBranch = branch; }
+  currentUser.year = year;
+  currentUser.initials = getInitials(currentUser.fname, currentUser.lname);
+  const nav = document.getElementById('nav-avatar');
+  if(nav) { nav.textContent=currentUser.initials; nav.style.background=BRANCHES[currentBranch]?.color||'linear-gradient(135deg,#4f8ef7,#7c3aed)'; }
+  showToast('success','Profile updated successfully!');
+}
+
+/* ════════════════════════════════════════
+   SEARCH
+════════════════════════════════════════ */
+function setSearch(q) { document.getElementById('search-input').value=q; doSearch(); }
+function setSearchBranchFilter(b) {
+  searchBranchFilter = b;
+  document.querySelectorAll('#search-branch-filters .sbf, #search-branch-filter-all').forEach(el => {
+    el.classList.toggle('badge-blue', el.dataset.b===b || (b==='All' && el.id==='search-branch-filter-all'));
+    el.classList.toggle('badge-green', false);
+  });
+  doSearch();
+}
+function buildSearchBranchFilters() {
+  const c = document.getElementById('search-branch-filters');
+  if(!c) return;
+  c.innerHTML = Object.entries(BRANCHES).map(([name,b])=>
+    `<button class="badge badge-blue sbf" data-b="${name}" style="cursor:pointer;border:none;margin:3px 3px 3px 0" onclick="setSearchBranchFilter('${name}')">${b.icon} ${name}</button>`
+  ).join('');
+}
+function doSearch() {
+  buildSearchBranchFilters();
+  const q = (document.getElementById('search-input').value||'').toLowerCase();
+  let filtered = ALL_NOTES;
+  if(searchBranchFilter !== 'All') filtered = filtered.filter(n=>n.branch===searchBranchFilter);
+  if(q) filtered = filtered.filter(n=>n.title.toLowerCase().includes(q)||n.subject.toLowerCase().includes(q)||n.tags.join(' ').toLowerCase().includes(q));
+  document.getElementById('search-count').textContent = filtered.length+' results';
+  const sr = document.getElementById('search-results');
+  sr.innerHTML = filtered.map(n=>noteCardHTML(n)).join('');
+  sr.style.display = filtered.length ? 'grid' : 'none';
+  document.getElementById('no-results').style.display = filtered.length ? 'none' : 'block';
+}
+
+/* ════════════════════════════════════════
+   RENDER HELPERS
+════════════════════════════════════════ */
+function noteCardHTML(n) {
+  const tc={PDF:'pdf',DOC:'doc',PPT:'ppt',IMG:'img'};
+  const br = BRANCHES[n.branch];
+  return `<div class="note-card" onclick="showPage('note')">
+    <div class="note-card-top">
+      <div class="file-icon ${tc[n.type]||'pdf'}">${n.type}</div>
+      <span class="badge badge-blue" style="font-size:0.67rem">${n.subject}</span>
+    </div>
+    <div class="note-card-title" style="margin-top:9px">${n.title}</div>
+    <div class="note-card-meta">${n.category} • ${n.author}</div>
+    <div style="display:flex;align-items:center;gap:4px;margin-top:6px">
+      <span style="font-size:0.65rem;background:${br?.color||'var(--surface2)'};color:${n.branch==='Computer Science'?'#a3c4f5':n.branch==='Electronics'?'#a3f5f5':n.branch==='Mechanical'?'#f5c4a3':n.branch==='Civil'?'#f5a3c4':n.branch==='Mathematics'?'#c4a3f5':'#a3f5c4'};padding:2px 7px;border-radius:999px;font-weight:600">${br?.icon||'📁'} ${n.branch}</span>
+    </div>
+    <div class="note-card-footer">
+      <span class="note-stat">⬇️ ${n.downloads}</span>
+      <span class="note-stat">👍 ${n.upvotes}</span>
+      <span class="note-stat" style="margin-left:auto;font-size:0.68rem;color:var(--text3)">${n.time}</span>
+    </div>
+  </div>`;
+}
+
+function userContribCard(u) {
+  return `<div class="card" style="text-align:center;padding:16px;cursor:pointer" onclick="showPage('profile')">
+    <div class="avatar avatar-md" style="background:${u.color};color:#fff;margin:0 auto 10px">${u.initials}</div>
+    <div style="font-weight:700;font-size:0.85rem">${u.name}</div>
+    <div style="font-size:0.72rem;color:var(--text2);margin:2px 0 8px">${u.dept}</div>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <span style="font-size:0.72rem;color:var(--text3)">${u.uploads} uploads</span>
+      <span style="font-size:0.72rem;color:var(--accent)">${u.pts} pts</span>
+    </div>
+  </div>`;
+}
+
+function activityHTML(items) {
+  return items.map(a=>`
+    <div class="activity-item">
+      <div class="activity-dot" style="background:${a.color}"></div>
+      <div><div class="activity-text">${a.text}</div><div class="activity-time">${a.time}</div></div>
+    </div>`).join('');
+}
+
+function populateUploadSubjects() {
+  const sel = document.getElementById('upload-subject-select');
+  if(!sel) return;
+  const subjects = getSubjectsForBranch(currentBranch);
+  sel.innerHTML = '<option value="">Select Subject</option>' + subjects.map(s=>`<option value="${s.code}">${s.code} – ${s.name}</option>`).join('');
+}
+
+/* ════════════════════════════════════════
+   RENDER PAGES
+════════════════════════════════════════ */
+function renderDashboard() {
+  const branch = currentBranch;
+  const bInfo  = BRANCHES[branch] || {};
+  const name   = currentUser.fname || 'Student';
+  const hour   = new Date().getHours();
+  const greet  = hour<12?'Good morning':hour<17?'Good afternoon':'Good evening';
+  document.getElementById('dash-greeting').textContent = `${greet}, ${name} 👋`;
+  document.getElementById('dash-sub').textContent      = branch ? `Showing content tailored for ${branch}` : 'Here\'s what\'s happening on NoteVault today';
+
+  // Branch banner
+  const bb = document.getElementById('dash-branch-banner');
+  if(bb) { bb.style.background = `linear-gradient(135deg, rgba(79,142,247,0.07), rgba(124,58,237,0.05))`; }
+  const bbi = document.getElementById('bb-icon'); if(bbi) bbi.textContent = bInfo.icon||'🎓';
+  const bbn = document.getElementById('bb-branch'); if(bbn) bbn.textContent = branch ? `${branch} Branch` : 'All Branches';
+  const bbd = document.getElementById('bb-desc'); if(bbd) bbd.textContent = branch ? `${getSubjectsForBranch(branch).length} subjects · ${getNotesForBranch(branch).length} notes available` : 'Browse notes from all branches';
+
+  // Subjects
+  const subjects = getSubjectsForBranch(branch).slice(0,6);
+  const ds = document.getElementById('dash-subjects');
+  if(ds) ds.innerHTML = subjects.length ? subjects.map(s=>`
+    <div class="subject-card ${s.cls}" onclick="openSubject('${s.code}')">
+      <div style="font-size:0.67rem;font-weight:700;letter-spacing:0.08em;opacity:0.7">${s.code}</div>
+      <h3>${s.name}</h3>
+      <div class="s-count">${s.count} notes</div>
+    </div>`).join('') : '<p style="color:var(--text3);font-size:0.84rem">No subjects found for your branch.</p>';
+
+  const nt = document.getElementById('dash-subj-title'); if(nt) nt.textContent = branch ? `${branch} Subjects` : 'All Subjects';
+  const nnt = document.getElementById('dash-notes-title'); if(nnt) nnt.textContent = branch ? `${bInfo.icon||''} ${branch} Notes` : 'Trending Notes';
+
+  // Sidebar subjects
+  const ss = document.getElementById('sidebar-subjects');
+  if(ss) ss.innerHTML = subjects.map(s=>`
+    <button class="sidebar-link" onclick="openSubject('${s.code}')"><span class="icon">${BRANCHES[branch]?.icon||'📚'}</span>${s.code} – ${s.name}</button>`).join('');
+
+  // Branch notes
+  const branchNotes = getNotesForBranch(branch).slice(0,6);
+  const dbn = document.getElementById('dash-branch-notes');
+  if(dbn) dbn.innerHTML = branchNotes.length ? branchNotes.map(n=>noteCardHTML(n)).join('') : '<div class="empty-state"><div class="es-icon">📭</div><h3>No notes yet</h3><p>Be the first to upload for your branch!</p></div>';
+
+  // Contributors
+  const dc = document.getElementById('dash-contributors');
+  if(dc) dc.innerHTML = USERS.slice(0,4).map(u=>userContribCard(u)).join('');
+
+  // Trending sidebar — pick from ALL but prioritise branch
+  const trending = [...getNotesForBranch(branch), ...ALL_NOTES.filter(n=>n.branch!==branch)].slice(0,5);
+  const dt = document.getElementById('dash-trending');
+  if(dt) dt.innerHTML = trending.map((n,i)=>`
+    <div style="display:flex;align-items:center;gap:10px;cursor:pointer" onclick="showPage('note')">
+      <div style="font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:var(--text3);width:18px;text-align:center">${i+1}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n.title}</div>
+        <div style="font-size:0.72rem;color:var(--text3)">${n.subject}</div>
+      </div>
+      <span class="note-stat" style="font-size:0.72rem">👍 ${n.upvotes}</span>
+    </div>`).join('');
+
+  const da = document.getElementById('dash-activity');
+  if(da) da.innerHTML = activityHTML(ACTIVITIES);
+
+  // Upload subjects
+  populateUploadSubjects();
+  // Group subject select
+  const gs = document.getElementById('group-subject-select');
+  if(gs) {
+    const subj = getSubjectsForBranch(currentBranch);
+    gs.innerHTML = '<option>Select Subject</option>' + subj.map(s=>`<option>${s.code} – ${s.name}</option>`).join('');
+  }
+}
+
+function openSubject(code) {
+  currentSubjectCode = code;
+  showPage('subject');
+}
+
+function renderSubjectPage() {
+  const code = currentSubjectCode;
+  const subj = ALL_SUBJECTS.find(s=>s.code===code) || { code:'???', name:'Subject', branch:'', count:0, cls:'sc-1' };
+  const notes = getNotesForSubject(code);
+  document.getElementById('subj-code-badge').textContent = subj.code;
+  document.getElementById('subj-page-title').textContent = subj.name;
+  document.getElementById('subj-page-meta').textContent  = `${subj.branch} • ${subj.count} notes`;
+  document.getElementById('subj-note-count').textContent = `${notes.length} notes`;
+  const sn = document.getElementById('subject-notes');
+  if(sn) sn.innerHTML = notes.length ? notes.map(n=>noteCardHTML(n)).join('') : '';
+  const se = document.getElementById('subject-empty');
+  if(se) se.style.display = notes.length ? 'none' : 'block';
+  if(sn) sn.style.display = notes.length ? 'grid' : 'none';
+}
+
+function renderSearch() {
+  buildSearchBranchFilters();
+  // Pre-filter to user's branch by default if logged in
+  if(isLoggedIn && currentBranch && searchBranchFilter==='All') {
+    // don't auto-filter, keep 'All' but hint
+  }
+  doSearch();
+}
+
+function renderNote() {
+  renderComments();
+  const av = document.getElementById('comment-avatar');
+  if(av) { av.textContent=currentUser.initials||'?'; av.style.background=BRANCHES[currentBranch]?.color||'linear-gradient(135deg,#4f8ef7,#7c3aed)'; }
+  // Similar notes from same branch
+  const sim = document.getElementById('similar-notes');
+  if(sim) {
+    const notes = getNotesForBranch(currentBranch).slice(0,3);
+    sim.innerHTML = notes.map(n=>`
+      <div style="display:flex;align-items:center;gap:9px;cursor:pointer" onclick="showPage('note')">
+        <div class="file-icon ${n.type==='PDF'?'pdf':n.type==='DOC'?'doc':'ppt'}" style="width:26px;height:32px;font-size:0.58rem">${n.type}</div>
+        <div style="min-width:0"><div style="font-size:0.8rem;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n.title}</div><div style="font-size:0.7rem;color:var(--text3)">${n.downloads} downloads</div></div>
+      </div>`).join('');
+  }
+}
+
+function renderProfile() {
+  const u = currentUser;
+  const b = BRANCHES[u.branch] || {};
+  const initials = u.initials || '?';
+  const pa = document.getElementById('profile-avatar');
+  if(pa) { pa.textContent=initials; pa.style.background=b.color||'linear-gradient(135deg,#4f8ef7,#7c3aed)'; }
+  const pn = document.getElementById('profile-name');
+  if(pn) pn.textContent = `${u.fname||'Student'} ${u.lname||''}`.trim();
+  const pm = document.getElementById('profile-meta');
+  if(pm) pm.textContent = `${u.branch||'—'} • Year ${u.year||'?'} • NoteVault`;
+  const pb = document.getElementById('profile-branch-badge');
+  if(pb) pb.textContent = `${b.icon||'🎓'} ${u.branch||'—'}`;
+  const notes = getNotesForBranch(u.branch);
+  const pu = document.getElementById('profile-uploads');
+  if(pu) pu.innerHTML = notes.slice(0,6).map(n=>noteCardHTML(n)).join('');
+  const ps = document.getElementById('profile-saved');
+  if(ps) ps.innerHTML = notes.slice(2,5).map(n=>noteCardHTML(n)).join('');
+  const pa2 = document.getElementById('profile-activity');
+  if(pa2) pa2.innerHTML = activityHTML(ACTIVITIES);
+}
+
+function renderSettingsPage() {
+  const u = currentUser;
+  const b = BRANCHES[u.branch||currentBranch] || {};
+  const av = document.getElementById('settings-avatar');
+  if(av) { av.textContent=u.initials||'?'; av.style.background=b.color||'linear-gradient(135deg,#4f8ef7,#7c3aed)'; }
+  const sf = document.getElementById('settings-fname'); if(sf) sf.value = u.fname||'';
+  const sl = document.getElementById('settings-lname'); if(sl) sl.value = u.lname||'';
+  const se = document.getElementById('settings-email'); if(se) se.value = u.email||'';
+  const sy = document.getElementById('settings-year');  if(sy) sy.value = u.year||'3';
+  const sbl = document.getElementById('settings-branch-label');
+  if(sbl) sbl.textContent = `Branch: ${u.branch||'—'}`;
+  buildBranchGrid('settings-branch-grid','settings-branch', u.branch||currentBranch);
+  document.getElementById('settings-branch').value = u.branch||currentBranch;
+}
+
+function renderLeaderboard() {
+  const ll = document.getElementById('lb-list');
+  if(ll) ll.innerHTML = USERS.map((u,i)=>`
+    <div class="lb-row" onclick="showPage('profile')">
+      <div class="lb-rank ${i===0?'gold':i===1?'silver':i===2?'bronze':''}">${i+1}</div>
+      <div class="avatar avatar-sm" style="background:${u.color};color:#fff">${u.initials}</div>
+      <div class="lb-info"><div class="lb-name">${u.name}</div><div class="lb-dept">${u.dept} • ${u.uploads} uploads</div></div>
+      <div class="lb-pts">${u.pts} pts</div>
+    </div>`).join('');
+  const ld = document.getElementById('lb-dept-grid');
+  const branches = Object.keys(BRANCHES);
+  if(ld) ld.innerHTML = branches.map(br=>{
+    const bu = USERS.filter(u=>u.dept===br).sort((a,b)=>b.pts-a.pts);
+    if(!bu.length) return '';
+    return `<div class="card"><h3 style="font-size:0.87rem;margin-bottom:12px">${BRANCHES[br].icon} ${br}</h3>${bu.map((u,i)=>`
+      <div style="display:flex;align-items:center;gap:9px;padding:5px 0;border-bottom:1px solid var(--border)">
+        <span style="font-size:0.72rem;color:var(--text3);width:14px">${i+1}</span>
+        <div class="avatar avatar-sm" style="background:${u.color};color:#fff;width:24px;height:24px;font-size:0.62rem">${u.initials}</div>
+        <span style="font-size:0.8rem;flex:1">${u.name}</span>
+        <span style="font-size:0.75rem;color:var(--accent);font-weight:700">${u.pts}</span>
+      </div>`).join('')}</div>`;
+  }).filter(Boolean).join('');
+}
+
+function renderGroups() {
+  // Show groups relevant to user's branch first
+  const branch = currentBranch;
+  const myGroups  = GROUPS_DATA.filter(g=>g.mine);
+  const allGroups = GROUPS_DATA.filter(g=>!g.mine);
+  // Sort: same-branch groups first
+  allGroups.sort((a,b)=> (b.branch===branch?1:0)-(a.branch===branch?1:0));
+  const mg = document.getElementById('my-groups');
+  if(mg) mg.innerHTML = myGroups.map(g=>groupCardHTML(g)).join('');
+  const ag = document.getElementById('all-groups');
+  if(ag) ag.innerHTML = allGroups.map(g=>groupCardHTML(g,branch)).join('');
+}
+
+function groupCardHTML(g, highlightBranch) {
+  const isSameBranch = highlightBranch && g.branch===highlightBranch;
+  return `<div class="group-card" style="${isSameBranch?'border-color:rgba(79,142,247,0.35)':''}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;gap:6px;flex-wrap:wrap">
+      <span class="badge badge-blue">${g.subject}</span>
+      ${isSameBranch ? `<span class="badge badge-green">Your Branch</span>` : ''}
+      <span style="font-size:0.72rem;color:var(--text3)">👥 ${g.members}</span>
+    </div>
+    <h3>${BRANCHES[g.branch]?.icon||'📚'} ${g.name}</h3>
+    <p>${g.desc}</p>
+    <div class="group-footer">
+      <button class="btn btn-ghost" style="font-size:0.76rem;padding:5px 10px" onclick="openChat(this)" data-name="${g.name}">💬 Chat</button>
+      ${g.mine ? '<span class="badge badge-green">Joined</span>' : `<button class="btn btn-primary" style="font-size:0.76rem;padding:5px 10px" onclick="showToast('success','Group joined!')">Join</button>`}
+    </div>
+  </div>`;
+}
+
+/* ════════════════════════════════════════
+   INIT
+════════════════════════════════════════ */
+buildBranchGrid('branch-grid','reg-branch','');
+buildSearchBranchFilters();
+</script>
+</body>
+</html>
